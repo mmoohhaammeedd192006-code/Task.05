@@ -1,0 +1,81 @@
+using System;
+
+namespace AccessModifiersDemo
+{
+    // 1. Base Class
+    public class BaseClass
+    {
+        // protected internal: Accessible within the same assembly, OR in external assemblies via inheritance.
+        protected internal int x = 10;
+
+        // private protected: Accessible ONLY within the same assembly AND inside a derived class.
+        private protected int y = 20;
+    }
+
+    // 2. Derived Class in the same Assembly
+    public class DerivedInSameAssembly : BaseClass
+    {
+        public void TestAccess()
+        {
+            // Both are allowed here because we are inside the same assembly and in a derived class.
+            x = 11; // Allowed (Same assembly / Access via inheritance)
+            y = 21; // Allowed (Derived class inside same assembly)
+            
+            Console.WriteLine($"Access inside Derived Class (Same Assembly): x = {x}, y = {y}");
+        }
+    }
+
+    // 3. Non-Derived Class in the same Assembly
+    public class NormalClassInSameAssembly
+    {
+        public void TestAccess()
+        {
+            BaseClass obj = new BaseClass();
+            
+            // Allowed because protected internal acts like internal within the same assembly
+            obj.x = 12; // Allowed
+            
+            // Compile Error! Not allowed because this class is not derived from BaseClass
+            // obj.y = 22; // Error! Not a derived class
+            
+            Console.WriteLine($"Access inside Normal Class (Same Assembly): x = {obj.x}");
+        }
+    }
+
+    // --- Simulation of an External Assembly ---
+    namespace ExternalAssemblySimulation
+    {
+        // Derived Class in an External Assembly
+        public class DerivedInExternalAssembly : BaseClass
+        {
+            public void TestAccess()
+            {
+                // Allowed because protected internal permits access via inheritance across assemblies
+                x = 13; // Allowed
+                
+                // Compile Error! private protected blocks access from outside the assembly entirely
+                // y = 23; // Error! private protected blocks external assembly access completely
+                
+                Console.WriteLine($"Access inside Derived Class (External Assembly): x = {x}");
+            }
+        }
+    }
+
+    // Main Program Execution to demonstrate results
+    class Program
+    {
+        static void Main(string[] args)
+        {
+            DerivedInSameAssembly derivedObj = new DerivedInSameAssembly();
+            derivedObj.TestAccess();
+
+            NormalClassInSameAssembly normalObj = new NormalClassInSameAssembly();
+            normalObj.TestAccess();
+
+            ExternalAssemblySimulation.DerivedInExternalAssembly externalDerivedObj = new ExternalAssemblySimulation.DerivedInExternalAssembly();
+            externalDerivedObj.TestAccess();
+
+            Console.ReadKey();
+        }
+    }
+}
